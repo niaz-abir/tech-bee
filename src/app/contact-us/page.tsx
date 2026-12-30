@@ -1,176 +1,351 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import emailjs from "@emailjs/browser";
+
+interface ContactFormData {
+  name: string;
+  email: string;
+  service: string;
+  message: string;
+}
+
+interface FormStatus {
+  type: "success" | "error" | "";
+  message: string;
+}
 
 const ContactUs = () => {
+  const [formData, setFormData] = useState<ContactFormData>({
+    name: "",
+    email: "",
+    service: "",
+    message: "",
+  });
+
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const [status, setStatus] = useState<FormStatus>({
+    type: "",
+    message: "",
+  });
+
+  // EmailJS Configuration
+  const SERVICE_ID = "service_eg7quvk";
+  const TEMPLATE_ID = "template_ei3sxw2";
+  const PUBLIC_KEY = "B9eRXvIMGw4yENXED";
+
+  // Handle Input Changes
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Handle Form Submission
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (loading) return;
+
+    setLoading(true);
+    setStatus({ type: "", message: "" });
+
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          from_name: formData.name,
+          from_email: formData.email,
+          service: formData.service,
+          message: formData.message,
+        },
+        {
+          publicKey: PUBLIC_KEY,
+        },
+      );
+
+      setStatus({
+        type: "success",
+        message: "Your message has been sent successfully!",
+      });
+
+      setFormData({
+        name: "",
+        email: "",
+        service: "",
+        message: "",
+      });
+    } catch (error: unknown) {
+      console.error("EmailJS Error:", error);
+
+      setStatus({
+        type: "error",
+        message: "Failed to send message. Please try again later.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <section>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-4 lg:py-8">
-        <div className="mb-4">
-          <div className="mb-4 max-w-3xl text-center sm:text-center md:mx-auto md:mb-12">
-            <h2 className="font-heading mb-4 font-bold tracking-tight text-white dark:text-white text-3xl sm:text-5xl">
-              Get in Touch
-            </h2>
-          </div>
+    <section >
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-4 lg:py-12">
+        {/* SECTION HEADING */}
+        <div className="mb-12 text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
+            Get in Touch
+          </h2>
         </div>
-        <div className="flex items-stretch justify-center">
-          <div className="grid md:grid-cols-2">
-            <div className="h-full pr-6 mt-8 ">
-              <h1 className="mt-3  text-3xl font-bold text-white dark:text-slate-400">
-                Let’s start a conversation today,
-              </h1>
-              <p className="mb-12 text-[18px] mt-2 font-bold text-gray-300">
-                Reach out to us and we’ll be happy to assist you.
-              </p>
-              <ul className="mb-6 md:mb-0">
-                <li className="flex">
-                  <div className="flex h-10 w-10 items-center justify-center rounded bg-purple-700 text-gray-50">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className="h-6 w-6"
-                    >
-                      <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path>
-                      <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"></path>
-                    </svg>
-                  </div>
-                  <div className="ml-4 mb-4">
-                    <h3 className="mb-2 text-lg font-medium leading-6 text-white dark:text-white">
-                      Our Address
-                    </h3>
-                    <p className="text-white dark:text-slate-400">
-                      2510 164th St Apt F207,
-                    </p>
-                    <p className="text-white dark:text-slate-400">
-                      Lynnwood, Washington 98087, United States.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex">
-                  <div className="flex h-10 w-10 items-center justify-center rounded bg-purple-700 text-gray-50">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className="h-6 w-6"
-                    >
-                      <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"></path>
-                      <path d="M15 7a2 2 0 0 1 2 2"></path>
-                      <path d="M15 3a6 6 0 0 1 6 6"></path>
-                    </svg>
-                  </div>
-                  <div className="ml-4 mb-4">
-                    <h3 className="mb-2 text-lg font-medium leading-6 text-white dark:text-white">
-                      Contact
-                    </h3>
-                    <p className="text-white dark:text-slate-400">
-                      Mobile: +1 (425) 548-4872
-                    </p>
-                    <p className="text-white dark:text-slate-400">
-                      Mail: techbee@gmail.com
-                    </p>
-                  </div>
-                </li>
-                <li className="flex">
-                  <div className="flex h-10 w-10 items-center justify-center rounded bg-purple-700 text-gray-50">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      className="h-6 w-6"
-                    >
-                      <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"></path>
-                      <path d="M12 7v5l3 3"></path>
-                    </svg>
-                  </div>
-                  <div className="ml-4 mb-4">
-                    <h3 className="mb-2 text-lg font-medium leading-6 text-white dark:text-white">
-                      Working hours
-                    </h3>
-                    <p className="text-white dark:text-slate-400">
-                      Monday - Friday: 08:00 - 17:00
-                    </p>
-                    <p className="text-white dark:text-slate-400">
-                      Saturday &amp; Sunday: 08:00 - 12:00
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-            <div className="card h-fit max-w-6xl p-5 md:p-8" id="form">
-              <div className="min-h-screen bg-[#1f1245] rounded-md py-2 flex flex-col justify-center sm:py-12">
-                <div className="relative py-3 sm:max-w-xl sm:mx-auto">
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#0a0617] to-[#0a0617] shadow-lg transform -skew-y-6 sm:skew-y-0 sm:-rotate-6 sm:rounded-3xl"></div>
-                  <div className="text-white relative px-2 py-6 bg-[#150c2e] shadow-lg sm:rounded-3xl sm:p-16">
-                    <div className="text-center pb-6">
-                      <h1 className="text-3xl">Contact Us!</h1>
 
-                      <p className="text-gray-300">
-                        Fill up the form below to send us a message.
-                      </p>
-                    </div>
+        <div className="grid w-full items-start gap-12 md:grid-cols-2">
+          {/* LEFT SECTION - CONTACT INFORMATION */}
+          <div className="mt-4">
+            <h1 className="text-3xl font-bold text-white">
+              Let’s start a conversation today,
+            </h1>
 
-                    <form>
-                      <input
-                        className="shadow mb-4 bg-[#44363e] text-white border-none appearance-none  rounded w-full py-2 px-3  leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Name"
-                        name="name"
-                      />
+            <p className="mb-12 mt-3 text-lg font-medium text-gray-300">
+              Reach out to us and we’ll be happy to assist you.
+            </p>
 
-                      <input
-                        className="shadow mb-4 appearance-none border-none rounded w-full py-2 px-3 bg-[#44363e] text-white leading-tight focus:outline-none focus:shadow-outline"
-                        type="email"
-                        placeholder="Email"
-                        name="email"
-                      />
+            <div className="space-y-8">
+              {/* ADDRESS */}
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-purple-700 text-white">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </div>
 
-                      <input
-                        className="shadow mb-4 appearance-none border-none rounded w-full py-2 px-3 bg-[#44363e] text-white leading-tight focus:outline-none focus:shadow-outline"
-                        type="text"
-                        placeholder="Subject"
-                        name="_subject"
-                      />
+                <div>
+                  <h3 className="mb-2 text-lg font-semibold text-white">
+                    Our Address
+                  </h3>
+                  <p className="text-gray-400">2510 164th St Apt F207,</p>
+                  <p className="text-gray-400">
+                    Lynnwood, Washington 98087, United States.
+                  </p>
+                </div>
+              </div>
 
-                      <textarea
-                        className="shadow mb-4 min-h-0 appearance-none border-none rounded h-32 w-full py-2 px-3 bg-[#44363e] text-white leading-tight focus:outline-none focus:shadow-outline"
-                        placeholder="Type your message here..."
-                        name="message"
-                      ></textarea>
+              {/* CONTACT */}
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-purple-700 text-white">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03Z" />
+                  </svg>
+                </div>
 
-                      <div className="flex justify-between">
-                        <input
-                          className="shadow bg-purple-700   text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                          type="submit"
-                          value="Send ➤"
-                        />
-                        <input
-                          className="shadow bg-purple-700 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                          type="reset"
-                        />
-                      </div>
-                    </form>
-                  </div>
+                <div>
+                  <h3 className="mb-2 text-lg font-semibold text-white">
+                    Contact
+                  </h3>
+                  <p className="text-gray-400">Mobile: +1 (425) 548-4872</p>
+                  <p className="text-gray-400">Mail: techbee@gmail.com</p>
+                </div>
+              </div>
+
+              {/* WORKING HOURS */}
+              <div className="flex gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-purple-700 text-white">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-lg font-semibold text-white">
+                    Working Hours
+                  </h3>
+                  <p className="text-gray-400">
+                    Monday - Friday: 08:00 - 17:00
+                  </p>
+                  <p className="text-gray-400">
+                    Saturday &amp; Sunday: 08:00 - 12:00
+                  </p>
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* RIGHT SECTION - CONTACT FORM */}
+          <div
+            id="form"
+            className="rounded-xl border border-white/10 bg-[#150c2e] p-6 shadow-xl sm:p-8"
+          >
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
+                Send Us a Message
+              </h2>
+
+              <p className="mt-2 text-sm text-gray-400">
+                Tell us about your project. We'd love to hear from you.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* NAME */}
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Your Name
+                </label>
+
+                <input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Enter your name"
+                  required
+                  autoComplete="name"
+                  className="w-full rounded-lg border border-white/10 bg-[#44363e] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* EMAIL */}
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Email Address
+                </label>
+
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="Enter your email address"
+                  required
+                  autoComplete="email"
+                  className="w-full rounded-lg border border-white/10 bg-[#44363e] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* SERVICE */}
+              <div>
+                <label
+                  htmlFor="contact-service"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Select Service
+                </label>
+
+                <select
+                  id="contact-service"
+                  name="service"
+                  value={formData.service}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-lg border border-white/10 bg-[#44363e] px-4 py-3 text-white outline-none transition focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                >
+                  <option value="" disabled>
+                    Choose a service
+                  </option>
+
+                  <option value="Web Development">Web Development</option>
+
+                  <option value="Web Design">Web Design</option>
+
+                  <option value="UI/UX Design">UI/UX Design</option>
+
+                  <option value="Digital Marketing">Digital Marketing</option>
+
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* MESSAGE */}
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="mb-2 block text-sm font-medium text-gray-200"
+                >
+                  Your Message
+                </label>
+
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Tell us about your project..."
+                  required
+                  rows={5}
+                  className="w-full resize-none rounded-lg border border-white/10 bg-[#44363e] px-4 py-3 text-white outline-none transition placeholder:text-gray-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                />
+              </div>
+
+              {/* SUCCESS / ERROR MESSAGE */}
+              {status.message && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`text-sm ${
+                    status.type === "success"
+                      ? "text-green-400"
+                      : "text-red-400"
+                  }`}
+                >
+                  {status.message}
+                </p>
+              )}
+
+              {/* SUBMIT BUTTON */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-purple-700 px-6 py-3 font-semibold text-white transition duration-300 hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? "Sending..." : "Send Message →"}
+              </button>
+            </form>
           </div>
         </div>
       </div>
