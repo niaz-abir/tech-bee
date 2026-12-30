@@ -109,11 +109,11 @@ const ContactUs = () => {
           {/* LEFT SECTION - CONTACT INFORMATION */}
           <div className="mt-4">
             <h1 className="text-3xl font-bold text-white">
-              Let’s start a conversation today,
+               Start a conversation today,
             </h1>
 
             <p className="mb-12 mt-3 text-lg font-medium text-gray-300">
-              Reach out to us and we’ll be happy to assist you.
+              Reach out to us and we will be happy to assist you.
             </p>
 
             <div className="space-y-8">
@@ -201,7 +201,7 @@ const ContactUs = () => {
                     Monday - Friday: 08:00 - 17:00
                   </p>
                   <p className="text-gray-400">
-                    Saturday &amp; Sunday: 08:00 - 12:00
+                    Saturday - Sunday: 08:00 - 12:00
                   </p>
                 </div>
               </div>
@@ -219,7 +219,7 @@ const ContactUs = () => {
               </h2>
 
               <p className="mt-2 text-sm text-gray-400">
-                Tell us about your project. We'd love to hear from you.
+                Tell us about your project. We had love to hear from you.
               </p>
             </div>
 
